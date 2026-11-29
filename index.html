@@ -152,20 +152,37 @@ const semi = n => 220 * Math.pow(2, n / 12);
 const XMAS = new Date().getMonth() === 11 || location.hash === '#christmas';
 // carols as [semitones from A3, length in 16th steps]; null = rest
 function carol(notes, bass) { const starts = {}; let p = 0; notes.forEach(([n, d]) => { if (n !== null) starts[p] = [n, d]; p += d; }); return { starts, len: p, bass }; }
+// Jingle Bells (game): verse "Dashing through the snow" + both halves of the chorus
+const JBV = [[-2,4],[7,4],[5,4],[3,4],[-2,12],[-2,2],[-2,2],[-2,4],[7,4],[5,4],[3,4],[0,16],
+  [0,4],[8,4],[7,4],[5,4],[2,16],[10,4],[10,4],[8,4],[5,4],[7,16],
+  [-2,4],[7,4],[5,4],[3,4],[-2,16],[-2,4],[7,4],[5,4],[3,4],[0,12],[0,4],
+  [0,4],[8,4],[7,4],[5,4],[10,4],[10,4],[10,4],[10,4],[12,4],[10,4],[8,4],[5,4],[3,8],[10,8]];
 const JB1 = [[7,4],[7,4],[7,8],[7,4],[7,4],[7,8],[7,4],[10,4],[3,6],[5,2],[7,16]];
-const JINGLE = carol([...JB1,
+const JBC = [...JB1,
   [8,4],[8,4],[8,6],[8,2],[8,4],[7,4],[7,4],[7,2],[7,2],[7,4],[5,4],[5,4],[7,4],[5,8],[10,8],
   ...JB1,
-  [8,4],[8,4],[8,6],[8,2],[8,4],[7,4],[7,4],[7,2],[7,2],[10,4],[10,4],[8,4],[5,4],[3,16]],
-  p => { const ch = [-21,-21,-21,-21,-16,-21,-14,-14,-21,-21,-21,-21,-16,-21,-14,-21][Math.floor(p / 16)], b = p % 16;
-         return b % 4 ? null : b % 8 ? ch + 7 : ch; });                       // Jingle Bells (game)
-const DECK1 = [[10,6],[8,2],[7,4],[5,4],[3,4],[5,4],[7,4],[3,4],[5,2],[7,2],[8,2],[5,2],[7,6],[5,2],[3,4],[2,4],[3,8]];
-const DECK = carol([...DECK1, ...DECK1],
-  p => p % 8 ? null : [-21,-21,-21,-21,-14,-21,-14,-21][Math.floor(p / 8) % 8]); // Deck the Halls (menu)
+  [8,4],[8,4],[8,6],[8,2],[8,4],[7,4],[7,4],[7,2],[7,2],[10,4],[10,4],[8,4],[5,4],[3,16]];
+const C_ = -21, F_ = -16, G_ = -14;
+const JB_CHORDS = [C_,C_,C_,F_, F_,G_,G_,C_, C_,C_,C_,F_, F_,G_,G_,C_,  C_,C_,C_,C_, F_,C_,G_,G_, C_,C_,C_,C_, F_,C_,G_,C_];
+const JINGLE = carol([...JBV, ...JBC],
+  p => { const ch = JB_CHORDS[Math.floor(p / 16)], b = p % 16; return b % 4 ? null : b % 8 ? ch + 7 : ch; });
+// Deck the Halls (menu): all four lines
+const DECK_A = [[10,6],[8,2],[7,4],[5,4],[3,4],[5,4],[7,4],[3,4],[5,2],[7,2],[8,2],[5,2],[7,6],[5,2],[3,4],[2,4],[3,8]];
+const DECK_B = [[5,6],[7,2],[8,4],[5,4],[7,6],[8,2],[10,4],[5,4],[7,2],[8,2],[10,4],[12,2],[14,2],[15,4],[14,4],[12,4],[10,8]];
+const DECK_C = [[10,6],[8,2],[7,4],[5,4],[3,4],[5,4],[7,4],[3,4],[12,2],[12,2],[12,2],[12,2],[10,6],[8,2],[7,4],[5,4],[3,8]];
+const DECK_CH = [C_,C_,C_,C_,G_,C_,G_,C_, C_,C_,C_,C_,G_,C_,G_,C_, G_,G_,C_,G_,C_,G_,G_,G_, C_,C_,C_,C_,F_,C_,G_,C_];
+const DECK = carol([...DECK_A, ...DECK_A, ...DECK_B, ...DECK_C], p => p % 8 ? null : DECK_CH[Math.floor(p / 8)]);
+// Carol of the Bells (bosses), 3/4: the bell ostinato, the rising answers, "ding dong" falls, and back to the bells
 const COB = (a, b, c) => [[a,4],[b,2],[a,2],[c,4]];
-const BELLS = carol([...Array(4)].flatMap(() => COB(13, 12, 10)).concat([...Array(4)].flatMap(() => COB(17, 15, 13)),
-  [...Array(4)].flatMap(() => COB(22, 20, 17)), [...Array(4)].flatMap(() => COB(13, 12, 10))),
-  p => p % 4 ? null : [-14,-16,-18,-19][Math.floor(p / 12) % 4] + (p % 12 ? 12 : 0)); // Carol of the Bells (bosses)
+const rep4 = m => [...Array(4)].flatMap(() => m);
+const DING = [[22,2],[22,2],[20,2],[18,2],[17,4]];
+const BELLS = carol([
+  ...rep4(COB(13, 12, 10)), ...rep4(COB(13, 12, 10)),
+  ...rep4(COB(17, 15, 13)), ...rep4(COB(22, 20, 17)),
+  ...DING, ...DING, [17,2],[17,2],[15,2],[13,2],[15,4], [15,2],[15,2],[13,2],[12,2],[10,4],
+  [10,2],[12,2],[13,2],[15,2],[17,2],[18,2], [17,2],[18,2],[20,2],[22,2],[20,4], [22,4],[20,2],[18,2],[17,4], [13,4],[12,4],[10,4],
+  ...rep4(COB(13, 12, 10)), [10,12]],
+  p => p % 4 ? null : [-14,-16,-18,-19][Math.floor(p / 12) % 4] + (p % 12 ? 12 : 0));
 function sleighBells(t, v) { noise(t, 0.07, v, 6500); }
 function scheduleXmas(a, fight, menu) {
   const S = fight ? BELLS : menu ? DECK : JINGLE, spb = 60 / (fight ? 200 : menu ? 112 : 168) / 4;
